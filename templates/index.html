@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Conversor de Moedas</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <form method="POST">
+        De: <input type="text" name="moedaDe" value="{{ moedaDe }}">
+        Para: <input type="text" name="moedaPara" value="{{ moedaPara }}">
+        Quantia: <input type="number" step="any" name="quantia" value="{{ quantia }}">
+        <button type="submit">Converter</button>
+    </form>
+
+    {% if resultado %}
+        <p>{{ quantia }} {{ moedaDe }} = {{ resultado }} {{ moedaPara }}</p>
+        <p>Taxa atual: {{ taxa }}</p>
+    {% endif %}
+
+    {% if historico %}
+        <canvas id="graficoMoeda" width="600" height="400"></canvas>
+        <script>
+            const ctx = document.getElementById('graficoMoeda').getContext('2d');
+
+            // Preparar dados para o gráfico
+
+            const labels = {{ historico | map(attribute='data') | list | safe }};
+            const valores = {{ historico | map(attribute='valor') | list | safe }};
+
+            // Converter timestamps para datas legíveis
+            const labelsFormatadas = labels.map(ts => {
+                const date = new Date(ts * 1000);
+                return date.toLocaleDateString();
+            });
+
+            const chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labelsFormatadas,
+                    datasets: [{
+                        label: 'Valor ' + '{{ moedaDe }}-{{ moedaPara }}',
+                        data: valores,
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        fill: false,
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    scales: {
+                        x: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Data'
+                            }
+                        },
+                        y: {
+                            display: true,
+                            title: {
+                                display: true,
+                                text: 'Valor'
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+    {% endif %}
+</body>
+</html>
