@@ -1,70 +1,134 @@
 <!DOCTYPE html>
-<html>
 <head>
     <title>Conversor de Moedas</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f7f8;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        form {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            max-width: 400px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        form input[type="text"],
+        form input[type="number"] {
+            width: calc(100% - 22px);
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        form input[type="text"]:focus,
+        form input[type="number"]:focus {
+            border-color: #4CAF50;
+            outline: none;
+        }
+
+        form button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        form button:hover {
+            background-color: #45a049;
+        }
+
+        p {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        #graficoMoeda {
+            background: #fff;
+            border-radius: 8px;
+            padding: 15px;
+            max-width: 700px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+    </style>
 </head>
 <body>
-    <form method="POST">
-        De: <input type="text" name="moedaDe" value="{{ moedaDe }}">
-        Para: <input type="text" name="moedaPara" value="{{ moedaPara }}">
-        Quantia: <input type="number" step="any" name="quantia" value="{{ quantia }}">
-        <button type="submit">Converter</button>
-    </form>
+<form method="POST">
+    De: <input type="text" name="moedaDe" value="{{ moedaDe }}">
+    Para: <input type="text" name="moedaPara" value="{{ moedaPara }}">
+    Quantia: <input type="number" step="any" name="quantia" value="{{ quantia }}">
+    <button type="submit">Converter</button>
+</form>
 
-    {% if resultado %}
-        <p>{{ quantia }} {{ moedaDe }} = {{ resultado }} {{ moedaPara }}</p>
-        <p>Taxa atual: {{ taxa }}</p>
-    {% endif %}
+{% if resultado %}
+<p>{{ quantia }} {{ moedaDe }} = {{ resultado }} {{ moedaPara }}</p>
+<p>Taxa atual: {{ taxa }}</p>
+{% endif %}
 
-    {% if historico %}
-        <canvas id="graficoMoeda" width="600" height="400"></canvas>
-        <script>
-            const ctx = document.getElementById('graficoMoeda').getContext('2d');
+{% if historico %}
+<canvas id="graficoMoeda" width="600" height="400"></canvas>
+<script>
+    const ctx = document.getElementById('graficoMoeda').getContext('2d');
 
-            // Preparar dados para o gráfico
+    // Preparar dados para o gráfico
 
-            const labels = {{ historico | map(attribute='data') | list | safe }};
-            const valores = {{ historico | map(attribute='valor') | list | safe }};
+    const labels = {{ historico | map(attribute='data') | list | safe }};
+    const valores = {{ historico | map(attribute='valor') | list | safe }};
 
-            // Converter timestamps para datas legíveis
-            const labelsFormatadas = labels.map(ts => {
-                const date = new Date(ts * 1000);
-                return date.toLocaleDateString();
-            });
+    // Converter timestamps para datas legíveis
+    const labelsFormatadas = labels.map(ts => {
+        const date = new Date(ts * 1000);
+        return date.toLocaleDateString();
+    });
 
-            const chart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: labelsFormatadas,
-                    datasets: [{
-                        label: 'Valor ' + '{{ moedaDe }}-{{ moedaPara }}',
-                        data: valores,
-                        borderColor: 'rgba(75, 192, 192, 1)',
-                        fill: false,
-                        tension: 0.1
-                    }]
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labelsFormatadas,
+            datasets: [{
+                label: 'Valor ' + '{{ moedaDe }}-{{ moedaPara }}',
+                data: valores,
+                borderColor: 'rgba(75, 192, 192, 1)',
+                fill: false,
+                tension: 0.1
+            }]
+        },
+        options: {
+            scales: {
+                x: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Data'
+                    }
                 },
-                options: {
-                    scales: {
-                        x: {
-                            display: true,
-                            title: {
-                                display: true,
-                                text: 'Data'
-                            }
-                        },
-                        y: {
-                            display: true,
-                            title: {
-                                display: true,
-                                text: 'Valor'
-                            }
-                        }
+                y: {
+                    display: true,
+                    title: {
+                        display: true,
+                        text: 'Valor'
                     }
                 }
-            });
-        </script>
-    {% endif %}
+            }
+        }
+    });
+</script>
+{% endif %}
+
 </body>
-</html>
